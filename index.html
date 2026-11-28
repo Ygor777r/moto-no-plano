@@ -1,0 +1,473 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moto no Plano</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Planilha de Excel para planejar a compra da sua moto: custo real, financiamento, custo mensal e plano de economia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: navy "painel" hero with a price-tag receipt, then a working Excel-window viewer, then the offer. */
+:root {
+  --bg: #F3F5F8;
+  --surface: #FFFFFF;
+  --ink: #16324F;
+  --fg: #1C2733;
+  --muted: #5D6B7C;
+  --line: #D9DEE7;
+  --accent: #F28C28;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #FDEBD7;
+  --hero-bg: #16324F;
+  --hero-fg: #F4F7FB;
+  --hero-muted: #A9BCD3;
+  --paper: #FFFDF8;
+  --paper-ink: #1C2733;
+  --good: #1E7B4A;
+  --bad: #C0392B;
+  --excel: #1E7B4A;
+  --font-display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --font-body: "Barlow", "Segoe UI", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1724; --surface: #142233; --ink: #E3EAF3; --fg: #DCE4EE; --muted: #93A3B6;
+    --line: #26384D; --accent: #F59A3C; --accent-ink: #1A1206; --accent-soft: #3A2814;
+    --hero-bg: #0A1420; --hero-fg: #F4F7FB; --hero-muted: #8FA4BD;
+    --paper: #F6F1E6; --paper-ink: #1C2733; --good: #4CC38A; --bad: #F07A6B; --excel: #4CC38A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1724; --surface: #142233; --ink: #E3EAF3; --fg: #DCE4EE; --muted: #93A3B6;
+  --line: #26384D; --accent: #F59A3C; --accent-ink: #1A1206; --accent-soft: #3A2814;
+  --hero-bg: #0A1420; --hero-fg: #F4F7FB; --hero-muted: #8FA4BD;
+  --paper: #F6F1E6; --paper-ink: #1C2733; --good: #4CC38A; --bad: #F07A6B; --excel: #4CC38A;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 17px; line-height: 1.6; }
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+.wrap { max-width: 1140px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.band { padding-block: 88px; }
+.band--surface { background: var(--surface); border-block: 1px solid var(--line); }
+
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.02; text-wrap: balance; margin: 0; color: var(--ink); }
+h2 { font-size: clamp(2.2rem, 4.6vw, 3.4rem); font-weight: 800; text-transform: uppercase; letter-spacing: 0.005em; }
+h3 { font-size: 1.45rem; font-weight: 700; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.lede { font-size: 1.15rem; color: var(--muted); max-width: 60ch; }
+.section-head { display: grid; gap: 14px; margin-bottom: 48px; max-width: 760px; }
+
+/* ---------- top bar ---------- */
+.topbar { background: var(--hero-bg); color: var(--hero-fg); }
+.topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 0.02em; text-decoration: none; }
+.brand-mark { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--accent); position: relative; flex: none; }
+.brand-mark::after { content: ""; position: absolute; left: 50%; bottom: 50%; width: 3px; height: 12px; background: var(--accent); transform-origin: bottom center; transform: translateX(-50%) rotate(48deg); border-radius: 2px; }
+.topbar nav { display: flex; gap: 22px; font-weight: 500; font-size: 0.95rem; }
+.topbar nav a { text-decoration: none; color: var(--hero-muted); }
+.topbar nav a:hover { color: var(--hero-fg); }
+
+/* ---------- hero ---------- */
+.hero { background: var(--hero-bg); color: var(--hero-fg); padding-block: 48px 96px; position: relative; overflow: hidden; }
+.hero::before { content: ""; position: absolute; inset: auto -10% -2px -10%; height: 120px; background: repeating-linear-gradient(90deg, var(--accent) 0 60px, transparent 60px 110px); opacity: 0.9; clip-path: polygon(0 92%, 100% 92%, 100% 100%, 0 100%); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 56px; align-items: center; }
+.hero h1 { color: var(--hero-fg); font-size: clamp(2.9rem, 7vw, 5.6rem); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: -0.005em; }
+.hero h1 em { color: var(--accent); font-style: italic; }
+.hero .lede { color: var(--hero-muted); margin-top: 22px; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 26px; font-family: var(--font-mono); font-size: 0.85rem; color: var(--hero-muted); }
+.hero-meta span::before { content: "✓ "; color: var(--accent); font-weight: 600; }
+.buy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 26px; margin-top: 34px; }
+.price { display: grid; line-height: 1; }
+.price small { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+.price strong { font-family: var(--font-display); font-weight: 800; font-size: 2.8rem; }
+.btn { display: inline-flex; align-items: center; gap: 10px; background: var(--accent); color: var(--accent-ink); font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; text-transform: uppercase; letter-spacing: 0.03em; padding: 16px 30px; border-radius: 6px; border: 0; cursor: pointer; text-decoration: none; transition: transform .15s ease, box-shadow .15s ease; box-shadow: 0 6px 0 rgba(0,0,0,.22); }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 0 rgba(0,0,0,.22); }
+.btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.22); }
+.checkout-note { flex-basis: 100%; font-size: 0.9rem; color: var(--accent); font-family: var(--font-mono); }
+
+/* receipt */
+.receipt { background: var(--paper); color: var(--paper-ink); font-family: var(--font-mono); font-size: 0.9rem; padding: 26px 26px 30px; border-radius: 4px; transform: rotate(1.6deg); box-shadow: 0 30px 60px rgba(0,0,0,.35); position: relative; }
+.receipt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 12px; background: radial-gradient(circle at 8px -2px, transparent 8px, var(--paper) 8.5px) 0 0 / 16px 12px repeat-x; }
+.receipt-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px dashed #C9C2B3; padding-bottom: 12px; margin-bottom: 12px; }
+.receipt-head b { font-family: var(--font-display); font-size: 1.35rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.receipt-head span { font-size: 0.72rem; color: #7A7466; }
+.r-line { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-variant-numeric: tabular-nums; }
+.r-line.tag { font-weight: 600; font-size: 1rem; }
+.r-line span:last-child, .r-total strong, .r-month span:last-child, .btn { white-space: nowrap; }
+.r-total, .r-month { gap: 12px; }
+.r-line .add { color: #B85A0A; }
+.r-total { border-top: 2px solid #1C2733; margin-top: 10px; padding-top: 10px; display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; }
+.r-total strong { font-family: var(--font-display); font-size: 2rem; font-weight: 800; }
+.r-month { margin-top: 10px; padding: 10px 12px; background: #FDEBD7; border-radius: 4px; display: flex; justify-content: space-between; font-weight: 600; }
+.r-foot { margin-top: 14px; font-size: 0.7rem; color: #7A7466; }
+
+/* ---------- hidden costs ---------- */
+.costs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.cost { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 28px; display: grid; gap: 10px; align-content: start; }
+.cost .num { font-family: var(--font-display); font-weight: 800; font-size: 2.6rem; color: var(--ink); line-height: 1; font-variant-numeric: tabular-nums; }
+.cost .num small { font-size: 1rem; color: var(--muted); font-weight: 600; margin-left: 4px; }
+.cost h3 { font-size: 1.2rem; text-transform: uppercase; letter-spacing: 0.02em; }
+.cost p { color: var(--muted); font-size: 0.98rem; }
+.costs-note { margin-top: 18px; font-size: 0.85rem; color: var(--muted); font-family: var(--font-mono); }
+
+/* ---------- excel viewer ---------- */
+.viewer { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); box-shadow: 0 24px 50px rgba(22,50,79,.12); }
+.viewer-bar { display: flex; align-items: center; gap: 12px; background: var(--excel); color: #fff; padding: 10px 16px; font-size: 0.85rem; font-weight: 600; }
+.viewer-bar .dots { display: flex; gap: 6px; }
+.viewer-bar .dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.55); display: block; }
+.viewer-bar span { font-family: var(--font-mono); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.viewer-stage { background: #FFFFFF; display: grid; place-items: center; padding: 18px; min-height: 280px; }
+.viewer-stage img { max-height: 620px; width: auto; border: 1px solid #E5E9EF; }
+.viewer-caption { padding: 16px 20px; border-top: 1px solid var(--line); display: grid; gap: 4px; }
+.viewer-caption b { font-family: var(--font-display); font-size: 1.3rem; color: var(--ink); text-transform: uppercase; letter-spacing: 0.02em; }
+.viewer-caption p { color: var(--muted); font-size: 0.98rem; }
+.tabs { display: flex; gap: 2px; overflow-x: auto; background: var(--bg); border-top: 1px solid var(--line); padding: 0 8px; scrollbar-width: thin; }
+.tab { flex: none; font-family: var(--font-body); font-size: 0.9rem; font-weight: 600; color: var(--muted); background: transparent; border: 0; border-bottom: 3px solid transparent; padding: 11px 16px 9px; cursor: pointer; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--excel); border-bottom-color: var(--excel); background: var(--surface); }
+
+/* ---------- steps ---------- */
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px; counter-reset: step; }
+.step { display: grid; gap: 10px; align-content: start; }
+.step::before { counter-increment: step; content: counter(step); font-family: var(--font-display); font-weight: 800; font-style: italic; font-size: 4.2rem; line-height: 0.9; color: var(--accent); }
+.step p { color: var(--muted); }
+
+/* ---------- inside list ---------- */
+.inside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
+.inside-item { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.inside-item .ic { width: 34px; height: 34px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-family: var(--font-mono); font-weight: 600; font-size: 0.8rem; }
+.inside-item b { display: block; color: var(--ink); font-weight: 700; }
+.inside-item span { color: var(--muted); font-size: 0.96rem; }
+
+/* ---------- who ---------- */
+.who { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+.who-col { border-radius: 8px; padding: 28px; display: grid; gap: 14px; align-content: start; }
+.who-col.yes { background: var(--surface); border: 1px solid var(--line); }
+.who-col.no { border: 1px dashed var(--line); }
+.who-col ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.who-col li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; }
+.who-col.yes li::before { content: "✓"; color: var(--good); font-weight: 700; }
+.who-col.no li::before { content: "–"; color: var(--muted); font-weight: 700; }
+.who-col.no li { color: var(--muted); }
+
+/* ---------- offer ---------- */
+.offer { background: var(--hero-bg); color: var(--hero-fg); border-radius: 14px; padding: 48px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 48px; align-items: center; position: relative; overflow: hidden; }
+.offer h2 { color: var(--hero-fg); }
+.offer ul { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 10px; }
+.offer li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; color: var(--hero-muted); }
+.offer li::before { content: "✓"; color: var(--accent); font-weight: 700; }
+.offer-box { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 32px; display: grid; gap: 16px; justify-items: start; }
+.offer-box .price strong { font-size: 4rem; }
+.offer-box .fine { font-size: 0.88rem; color: var(--hero-muted); }
+.guarantee { display: flex; gap: 12px; align-items: center; font-size: 0.92rem; color: var(--hero-muted); border-top: 1px solid rgba(255,255,255,.14); padding-top: 16px; width: 100%; }
+.guarantee b { color: var(--hero-fg); }
+.seal { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--accent); display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; color: var(--accent); font-size: 1.25rem; }
+
+/* ---------- faq ---------- */
+.faq { display: grid; gap: 10px; max-width: 820px; }
+.faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0 22px; }
+.faq summary { cursor: pointer; list-style: none; padding: 18px 0; font-weight: 700; color: var(--ink); display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-family: var(--font-mono); color: var(--accent); font-size: 1.3rem; line-height: 1; }
+.faq details[open] summary::after { content: "–"; }
+.faq details p { padding-bottom: 18px; color: var(--muted); max-width: 68ch; }
+
+footer { background: var(--hero-bg); color: var(--hero-muted); padding-block: 40px; font-size: 0.9rem; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+footer p { max-width: 62ch; }
+
+@media (max-width: 900px) {
+  .hero .wrap, .offer { grid-template-columns: minmax(0, 1fr); }
+  .receipt { transform: none; max-width: 460px; }
+  .costs, .steps { grid-template-columns: minmax(0, 1fr); }
+  .inside, .who { grid-template-columns: minmax(0, 1fr); }
+  .topbar nav { display: none; }
+  .band { padding-block: 64px; }
+  .offer { padding: 30px 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#topo"><span class="brand-mark" aria-hidden="true"></span>Moto no Plano</a>
+    <nav aria-label="Seções">
+      <a href="#por-dentro">Por dentro</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#oferta">Preço</a>
+      <a href="#duvidas">Dúvidas</a>
+    </nav>
+  </div>
+</header>
+
+<main id="topo">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Planilha de Excel · 8 abas conectadas</p>
+        <h1 style="margin-top:14px">O preço da etiqueta <em>não é</em> o preço da moto.</h1>
+        <p class="lede">IPVA, emplacamento, seguro, equipamentos, juros e gasolina. A planilha <strong>Moto no Plano</strong> soma tudo, simula o financiamento e mostra se a parcela cabe no seu salário antes de você assinar qualquer coisa.</p>
+        <div class="hero-meta">
+          <span>Excel e Google Planilhas</span>
+          <span>Fórmulas prontas</span>
+          <span>Acesso imediato</span>
+        </div>
+        <div class="buy-row">
+          <div class="price"><small>Pagamento único</small><strong data-price>R$ 19,90</strong></div>
+          <a class="btn" href="#oferta" data-checkout>Quero a planilha →</a>
+        </div>
+      </div>
+
+      <aside class="receipt" aria-label="Exemplo de custo real de uma moto">
+        <div class="receipt-head"><b>Custo real</b><span>Exemplo: street 160cc</span></div>
+        <div class="r-line tag"><span>Preço na etiqueta</span><span>R$ 17.000,00</span></div>
+        <div class="r-line"><span>IPVA (2%)</span><span class="add">+ R$ 340,00</span></div>
+        <div class="r-line"><span>Emplacamento</span><span class="add">+ R$ 450,00</span></div>
+        <div class="r-line"><span>Seguro anual</span><span class="add">+ R$ 1.800,00</span></div>
+        <div class="r-line"><span>Capacete, jaqueta, luvas</span><span class="add">+ R$ 1.000,00</span></div>
+        <div class="r-line"><span>Antifurto e baú</span><span class="add">+ R$ 300,00</span></div>
+        <div class="r-line"><span>Reserva (5%)</span><span class="add">+ R$ 1.044,50</span></div>
+        <div class="r-total"><span>Você precisa ter</span><strong data-count="21934.5">R$ 21.934,50</strong></div>
+        <div class="r-month"><span>E todo mês, com parcela</span><span>R$ 949,87</span></div>
+        <p class="r-foot">Valores ilustrativos calculados pela planilha com os dados de exemplo. Os seus números vão ser outros.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">O que ninguém conta na loja</p>
+        <h2>Três custos que pegam quem compra no impulso</h2>
+      </div>
+      <div class="costs">
+        <article class="cost">
+          <div class="num">+29<small>%</small></div>
+          <h3>Acima da etiqueta</h3>
+          <p>No exemplo da planilha, a moto de R$ 17 mil vira quase R$ 22 mil com documentos, seguro e equipamentos.</p>
+        </article>
+        <article class="cost">
+          <div class="num">R$ 4.921</div>
+          <h3>Só de juros</h3>
+          <p>É o que se paga a mais ao financiar R$ 12 mil em 36 vezes a 1,99% ao mês. A planilha compara 12, 24, 36, 48 e 60 parcelas lado a lado.</p>
+        </article>
+        <article class="cost">
+          <div class="num">27<small>% da renda</small></div>
+          <h3>Todo mês</h3>
+          <p>Parcela, gasolina, seguro e manutenção somados. A planilha avisa quando passa de 20% e acende o vermelho acima de 30%.</p>
+        </article>
+      </div>
+      <p class="costs-note">Números do exemplo que vem na planilha. Taxas e impostos variam por banco e por estado.</p>
+    </div>
+  </section>
+
+  <section class="band band--surface" id="por-dentro">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Por dentro da planilha</p>
+        <h2>Clique nas abas e veja como ela é</h2>
+        <p class="lede">São as telas reais da planilha, com os dados de exemplo que já vêm nela.</p>
+      </div>
+
+      <div class="viewer">
+        <div class="viewer-bar"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><span>Planejamento_Compra_Moto.xlsx</span></div>
+        <div class="viewer-stage"><img id="shot" src="img/painel.png" alt="Aba Painel da planilha" width="992" height="945"></div>
+        <div class="viewer-caption" aria-live="polite"><b id="shot-title">Painel</b><p id="shot-text"></p></div>
+        <div class="tabs" role="tablist" aria-label="Abas da planilha" id="tabs"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="como-funciona">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Como funciona</p>
+        <h2>Da dúvida à decisão em uma tarde</h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>Cadastre as motos que você quer</h3>
+          <p>Preço, consumo em km/L, seguro, IPVA e revisão de até 8 modelos. A planilha mostra qual sai mais barato para manter.</p>
+        </div>
+        <div class="step">
+          <h3>Simule o financiamento</h3>
+          <p>Coloque entrada, taxa CET e número de parcelas. Você vê a parcela, o total pago e quanto vai para juros.</p>
+        </div>
+        <div class="step">
+          <h3>Monte o plano e acompanhe</h3>
+          <p>Diga quanto consegue guardar por mês. A planilha calcula em quantos meses você chega lá e marca o progresso.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--surface">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">O que vem no arquivo</p>
+        <h2>8 abas que conversam entre si</h2>
+        <p class="lede">Você preenche só as células em destaque. O resto é calculado e protegido para não ser apagado por engano.</p>
+      </div>
+      <div class="inside">
+        <div class="inside-item"><span class="ic">01</span><div><b>Comece Aqui</b><span>Passo a passo, legenda de cores e dicas antes da compra.</span></div></div>
+        <div class="inside-item"><span class="ic">02</span><div><b>Painel</b><span>Os 6 números que importam, com gráficos, em uma tela.</span></div></div>
+        <div class="inside-item"><span class="ic">03</span><div><b>Comparativo</b><span>Até 8 modelos lado a lado, com custo total por mês.</span></div></div>
+        <div class="inside-item"><span class="ic">04</span><div><b>Custos Iniciais</b><span>Tudo o que sai do bolso no dia: IPVA, placa, seguro, equipamentos, CNH.</span></div></div>
+        <div class="inside-item"><span class="ic">05</span><div><b>Financiamento</b><span>Parcela, juros e comparação de 12 a 60 vezes.</span></div></div>
+        <div class="inside-item"><span class="ic">06</span><div><b>Custos Mensais</b><span>Gasolina pelos seus km, manutenção e o teste do orçamento.</span></div></div>
+        <div class="inside-item"><span class="ic">07</span><div><b>Plano de Economia</b><span>24 meses de acompanhamento com gráfico de previsto x guardado.</span></div></div>
+        <div class="inside-item"><span class="ic">08</span><div><b>Checklist da Compra</b><span>20 itens: test ride, FIPE, débitos no Detran, chassi e documentos.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">É para você?</p>
+        <h2>Feita para quem quer comprar sem arrependimento</h2>
+      </div>
+      <div class="who">
+        <div class="who-col yes">
+          <h3>Serve para você se</h3>
+          <ul>
+            <li>Vai comprar a primeira moto e não sabe quanto vai gastar de verdade</li>
+            <li>Está em dúvida entre dois ou três modelos</li>
+            <li>Vai financiar e quer saber quanto paga de juros</li>
+            <li>Usa a moto para trabalhar e precisa que o custo caiba na renda</li>
+            <li>Quer juntar a entrada com um plano mês a mês</li>
+          </ul>
+        </div>
+        <div class="who-col no">
+          <h3>Não é para você se</h3>
+          <ul>
+            <li>Procura um site que mostre preços de motos automaticamente</li>
+            <li>Quer recomendação de investimento ou de banco</li>
+            <li>Não tem Excel nem conta Google para abrir a planilha</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="oferta" style="padding-top:0">
+    <div class="wrap">
+      <div class="offer">
+        <div>
+          <p class="eyebrow">Moto no Plano</p>
+          <h2 style="margin-top:12px">Planeje hoje. Compre a moto certa depois.</h2>
+          <ul>
+            <li>Planilha completa em Excel (.xlsx) com 8 abas</li>
+            <li>Gráficos e indicadores que se atualizam sozinhos</li>
+            <li>Checklist de compra para moto nova e usada</li>
+            <li>Funciona no Excel (Windows e Mac) e no Google Planilhas</li>
+            <li>Pagamento único, sem mensalidade</li>
+          </ul>
+        </div>
+        <div class="offer-box">
+          <div class="price"><small>Acesso imediato</small><strong data-price>R$ 19,90</strong></div>
+          <a class="btn" href="#oferta" data-checkout>Comprar agora →</a>
+          <p class="checkout-note" id="checkout-note" hidden>O link de pagamento ainda não foi configurado.</p>
+          <p class="fine">Pix ou cartão. Você recebe o arquivo por e-mail logo após a confirmação do pagamento.</p>
+          <div class="guarantee"><span class="seal">7</span><p><b>Garantia de 7 dias.</b> Se não gostar, peça o reembolso dentro de 7 dias da compra.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--surface" id="duvidas">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Dúvidas frequentes</p>
+        <h2>Perguntas antes de comprar</h2>
+      </div>
+      <div class="faq">
+        <details><summary>Preciso saber mexer em Excel?</summary><p>Não. Você só digita nas células destacadas em amarelo-claro. A aba Comece Aqui explica cada passo, e as fórmulas ficam protegidas para não serem apagadas sem querer.</p></details>
+        <details><summary>Funciona no celular ou no Google Planilhas?</summary><p>Sim. A planilha foi feita no Excel e também abre no Google Planilhas e no app do Excel para celular. No Google, alguns gráficos podem aparecer com um visual um pouco diferente.</p></details>
+        <details><summary>Serve para moto usada?</summary><p>Serve. Tem campo para transferência e despachante, e o checklist traz o que conferir numa usada: débitos no Detran, chassi, motor e avaliação de um mecânico.</p></details>
+        <details><summary>A planilha já traz os preços das motos?</summary><p>Não. Os preços mudam toda semana e de loja para loja, então você coloca os valores das motos que está pesquisando. Os dados que vêm preenchidos são só exemplos.</p></details>
+        <details><summary>Como recebo depois de pagar?</summary><p>Assim que o pagamento é confirmado, você recebe por e-mail o link para baixar o arquivo .xlsx. No Pix, isso costuma levar poucos minutos.</p></details>
+        <details><summary>Posso usar para planejar mais de uma compra?</summary><p>Pode. Faça uma cópia do arquivo para cada planejamento ou troque os modelos no Comparativo quando quiser.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong style="color:var(--hero-fg)">Moto no Plano</strong> · Planilha de planejamento para compra de motocicleta.</p>
+    <p>Esta planilha é uma ferramenta de planejamento e não substitui orientação financeira profissional. Os resultados dependem dos valores informados.</p>
+  </div>
+</footer>
+
+<script>
+/* ===== CONFIGURE AQUI =====
+   PRECO: valor exibido na página.
+   LINK_PAGAMENTO: cole o link do checkout (Hotmart, Kiwify, Mercado Pago, Eduzz...). */
+const CONFIG = {
+  PRECO: "R$ 19,90",
+  LINK_PAGAMENTO: ""
+};
+
+document.querySelectorAll("[data-price]").forEach(el => { el.textContent = CONFIG.PRECO; });
+document.querySelectorAll("[data-checkout]").forEach(el => {
+  if (CONFIG.LINK_PAGAMENTO) {
+    el.href = CONFIG.LINK_PAGAMENTO;
+    el.target = "_blank";
+    el.rel = "noopener";
+  } else {
+    el.addEventListener("click", () => {
+      const n = document.getElementById("checkout-note");
+      if (n) n.hidden = false;
+    });
+  }
+});
+
+const SHOTS = [
+  ["Comece Aqui", "inicio.png", 1164, 928, "Boas-vindas, passo a passo com links para cada aba, legenda de cores e dicas para não errar na compra."],
+  ["Painel", "painel.png", 992, 945, "Os números principais em uma tela: preço, investimento inicial, parcela, custo mensal, % da renda e meses até a meta."],
+  ["Comparativo", "comparativo.png", 1400, 758, "Até 8 motos lado a lado. A mais barata de manter aparece destacada em verde."],
+  ["Custos Iniciais", "custos.png", 1400, 815, "Escolha a moto na lista e veja tudo o que sai do bolso no dia da compra."],
+  ["Financiamento", "financiamento.png", 1389, 941, "Parcela, total pago e juros, com comparação de prazos de 12 a 60 vezes."],
+  ["Plano de Economia", "economia.png", 1329, 949, "Quanto guardar por mês, em quantos meses você chega lá e o gráfico do previsto contra o guardado."],
+  ["Checklist", "checklist.png", 1400, 921, "20 itens para não esquecer nada antes, durante e depois da compra."]
+];
+const tabs = document.getElementById("tabs");
+const img = document.getElementById("shot");
+function show(i) {
+  const [name, file, w, h, text] = SHOTS[i];
+  img.src = "img/" + file; img.width = w; img.height = h;
+  img.alt = "Aba " + name + " da planilha";
+  document.getElementById("shot-title").textContent = name;
+  document.getElementById("shot-text").textContent = text;
+  tabs.querySelectorAll(".tab").forEach((t, j) => {
+    t.setAttribute("aria-selected", String(j === i));
+    t.tabIndex = j === i ? 0 : -1;
+  });
+}
+SHOTS.forEach(([name], i) => {
+  const b = document.createElement("button");
+  b.className = "tab"; b.type = "button"; b.role = "tab"; b.id = "tab-" + i;
+  b.textContent = name;
+  b.addEventListener("click", () => show(i));
+  b.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      const n = (i + (e.key === "ArrowRight" ? 1 : SHOTS.length - 1)) % SHOTS.length;
+      show(n); tabs.children[n].focus();
+    }
+  });
+  tabs.appendChild(b);
+});
+show(1);
+SHOTS.forEach(s => { const p = new Image(); p.src = "img/" + s[1]; });
+</script>
